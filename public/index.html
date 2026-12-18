@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusConnect — Student Community &amp; Peer Support Platform</title>
+  <meta
+    name="description"
+    content="CampusConnect is a student community and peer support platform connecting learners with clubs, study partners, peer mentors, campus support resources, and safe feedback channels."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient pastel background blobs -->
+  <div class="bg-ambient" aria-hidden="true">
+    <span class="blob blob-pink"></span>
+    <span class="blob blob-lavender"></span>
+  </div>
+
+  <!-- Navigation Header -->
+  <header class="site-header" id="top">
+    <div class="container nav-container">
+      <a href="#home" class="brand" aria-label="CampusConnect Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="32" height="32" rx="10" fill="url(#brandGrad)" />
+            <path
+              d="M16 9.5L8.5 13.2L16 16.9L23.5 13.2L16 9.5Z"
+              stroke="white"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M11 15.2V19.6C11 21.1 13.2 22.5 16 22.5C18.8 22.5 21 21.1 21 19.6V15.2"
+              stroke="white"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#EA7FA7" />
+                <stop offset="1" stop-color="#9B89D9" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="brand-text">Campus<span>Connect</span></span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="/clubs" class="nav-link" data-module="clubs">Clubs</a>
+        <a href="/study-partners" class="nav-link" data-module="study-partners">Study Partners</a>
+        <a href="/mentorship" class="nav-link" data-module="mentorship">Mentorship</a>
+        <a href="/support" class="nav-link" data-module="support">Support</a>
+        <a href="/feedback" class="nav-link" data-module="feedback">Feedback</a>
+      </nav>
+
+      <!-- Desktop Portal Actions -->
+      <div class="nav-actions">
+        <a href="/dashboard" class="nav-link nav-portal" data-module="dashboard">Dashboard</a>
+        <a href="/admin" class="nav-link nav-portal" data-module="admin">Admin</a>
+        <a href="/login" class="btn btn-primary btn-sm" data-module="login">Login / Register</a>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button
+        type="button"
+        class="mobile-toggle"
+        id="mobileToggle"
+        aria-expanded="false"
+        aria-controls="mobileDrawer"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+        <span class="hamburger-line"></span>
+      </button>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <div class="container mobile-drawer-inner">
+        <p class="drawer-label">Explore Modules</p>
+        <a href="#home" class="drawer-link">Home</a>
+        <a href="/clubs" class="drawer-link" data-module="clubs">Clubs &amp; Communities</a>
+        <a href="/study-partners" class="drawer-link" data-module="study-partners">Study Partner Finder</a>
+        <a href="/mentorship" class="drawer-link" data-module="mentorship">Peer Mentorship</a>
+        <a href="/support" class="drawer-link" data-module="support">Campus Support Directory</a>
+        <a href="/feedback" class="drawer-link" data-module="feedback">Anonymous Feedback</a>
+        <div class="drawer-divider"></div>
+        <p class="drawer-label">Portals</p>
+        <a href="/dashboard" class="drawer-link" data-module="dashboard">Student Dashboard</a>
+        <a href="/admin" class="drawer-link" data-module="admin">Admin Dashboard</a>
+        <a href="/login" class="btn btn-primary btn-block" data-module="login">Student Login &amp; Registration</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="eyebrow-pill">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Student Community &amp; Peer Support Platform
+          </div>
+          <h1 class="hero-title">
+            Connect, Learn &amp; <span class="text-gradient">Thrive Together</span> on Campus
+          </h1>
+          <p class="hero-subtitle">
+            A welcoming digital campus hub where students discover clubs, find study partners,
+            connect with peer mentors, access wellness &amp; academic support, and share anonymous
+            feedback in one calm, supportive space.
+          </p>
+          <div class="hero-cta-group">
+            <a href="/login" class="btn btn-primary btn-lg" data-module="login">
+              Student Login &amp; Register
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 10H15.5M15.5 10L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </a>
+            <a href="#modules" class="btn btn-secondary btn-lg">Explore Planned Modules</a>
+          </div>
+          <div class="hero-trust-row">
+            <div class="trust-item">
+              <span class="trust-icon" aria-hidden="true">✦</span>
+              <span>Peer-Driven Support</span>
+            </div>
+            <div class="trust-item">
+              <span class="trust-icon" aria-hidden="true">✦</span>
+              <span>Safe &amp; Anonymous Feedback</span>
+            </div>
+            <div class="trust-item">
+              <span class="trust-icon" aria-hidden="true">✦</span>
+              <span>Built for Campus Life</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual UI Preview Card -->
+        <div class="hero-visual" aria-label="CampusConnect platform preview">
+          <div class="preview-shell">
+            <div class="preview-topbar">
+              <div class="preview-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="preview-badge">CampusConnect Hub</span>
+            </div>
+
+            <div class="preview-greeting">
+              <div>
+                <p class="preview-kicker">Welcome back, Student</p>
+                <h2 class="preview-heading">Your Campus Snapshot</h2>
+              </div>
+              <span class="preview-avatar" aria-hidden="true">CC</span>
+            </div>
+
+            <div class="preview-cards">
+              <a href="/study-partners" class="mini-card mini-pink" data-module="study-partners">
+                <div class="mini-card-head">
+                  <span class="mini-tag">Study Match</span>
+                  <span class="mini-pill">CS &amp; Math</span>
+                </div>
+                <p class="mini-title">Data Structures Study Circle</p>
+                <p class="mini-meta">Library Room 204 · Tue &amp; Thu</p>
+              </a>
+
+              <a href="/mentorship" class="mini-card mini-lavender" data-module="mentorship">
+                <div class="mini-card-head">
+                  <span class="mini-tag">Peer Mentor</span>
+                  <span class="mini-pill">Available</span>
+                </div>
+                <p class="mini-title">Senior Academic &amp; Career Guidance</p>
+                <p class="mini-meta">1-on-1 check-ins &amp; exam prep tips</p>
+              </a>
+            </div>
+
+            <div class="preview-footer-strip">
+              <a href="/clubs" class="strip-chip" data-module="clubs">Clubs &amp; Events</a>
+              <a href="/support" class="strip-chip" data-module="support">Support Directory</a>
+              <a href="/feedback" class="strip-chip" data-module="feedback">Anonymous Box</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Core Modules Section -->
+    <section class="modules-section" id="modules">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Platform Architecture</span>
+          <h2 class="section-title">Everything Students Need in One Place</h2>
+          <p class="section-subtitle">
+            Explore the eight core modules of CampusConnect designed to strengthen peer connections,
+            academic collaboration, and student wellbeing.
+          </p>
+        </div>
+
+        <div class="modules-grid">
+          <!-- 1. Student Login and Registration -->
+          <article class="module-card card-pink">
+            <div class="card-top">
+              <div class="module-icon icon-pink" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M15 3H19C20.1 3 21 3.9 21 5V19C21 20.1 20.1 21 19 21H15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  <path d="M10 17L15 12L10 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M15 12H3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </div>
+              <span class="module-status">Module 01</span>
+            </div>
+            <h3 class="module-title">Student Login &amp; Registration</h3>
+            <p class="module-desc">
+              Secure campus onboarding with student profile creation, department selection, and
+              role-aware authentication.
+            </p>
+            <a href="/login" class="module-link" data-module="login">
+              Open Module <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+
+          <!-- 2. Student Dashboard -->
+          <article class="module-card card-lavender">
+            <div class="card-top">
+              <div class="module-icon icon-lavender" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="3" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8" />
+                  <rect x="13" y="3" width="8" height="5" rx="2" stroke="currentColor" stroke-width="1.8" />
+                  <rect x="13" y="10" width="8" height="11" rx="2" stroke="currentColor" stroke-width="1.8" />
+                  <rect x="3" y="13" width="8" height="8" rx="2" stroke="currentColor" stroke-width="1.8" />
+                </svg>
+              </div>
+              <span class="module-status">Module 02</span>
+            </div>
+            <h3 class="module-title">Student Dashboard</h3>
+            <p class="module-desc">
+              Your personalized command center displaying joined clubs, study partner requests,
+              mentorship updates, and reminders.
+            </p>
+            <a href="/dashboard" class="module-link" data-module="dashboard">
+              Open Module <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+
+          <!-- 3. Clubs and Communities -->
+          <article class="module-card card-pink">
+            <div class="card-top">
+              <div class="module-icon icon-pink" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M17 21V19C17 16.8 15.2 15 13 15H7C4.8 15 3 16.8 3 19V21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  <circle cx="10" cy="7" r="4" stroke="currentColor" stroke-width="1.8" />
+                  <path d="M21 21V19C21 17.3 19.9 15.9 18.4 15.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  <path d="M16 3.3C17.5 3.9 18.5 5.3 18.5 7C18.5 8.7 17.5 10.1 16 10.7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </div>
+              <span class="module-status">Module 03</span>
+            </div>
+            <h3 class="module-title">Clubs &amp; Communities</h3>
+            <p class="module-desc">
+              Browse technical, cultural, and hobby organizations, RSVP to campus meetups, and
+              participate in community threads.
+            </p>
+            <a href="/clubs" class="module-link" data-module="clubs">
+              Open Module <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+
+          <!-- 4. Study Partner Finder -->
+          <article class="module-card card-lavender">
+            <div class="card-top">
+              <div class="module-icon icon-lavender" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 19.5C4 18.1 5.1 17 6.5 17H20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  <path d="M6.5 2H20V22H6.5C5.1 22 4 20.9 4 19.5V4.5C4 3.1 5.1 2 6.5 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                  <path d="M9 7H15M9 11H13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </div>
+              <span class="module-status">Module 04</span>
+            </div>
+            <h3 class="module-title">Study Partner Finder</h3>
+            <p class="module-desc">
+              Match with classmates by subject, semester, and availability to collaborate on
+              assignments and exam preparation.
+            </p>
+            <a href="/study-partners" class="module-link" data-module="study-partners">
+              Open Module <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+
+          <!-- 5. Peer Mentorship -->
+          <article class="module-card card-lavender">
+            <div class="card-top">
+              <div class="module-icon icon-lavender" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 2L14.8 7.6L21 8.5L16.5 12.9L17.6 19.1L12 16.2L6.4 19.1L7.5 12.9L3 8.5L9.2 7.6L12 2Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <span class="module-status">Module 05</span>
+            </div>
+            <h3 class="module-title">Peer Mentorship</h3>
+            <p class="module-desc">
+              Pair up with experienced senior mentors for coursework guidance, project advice,
+              and smooth campus transitions.
+            </p>
+            <a href="/mentorship" class="module-link" data-module="mentorship">
+              Open Module <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+
+          <!-- 6. Campus Support Directory -->
+          <article class="module-card card-pink">
+            <div class="card-top">
+              <div class="module-icon icon-pink" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 21C12 21 4 15.6 4 9.5C4 6.5 6.4 4 9.3 4C11 4 12.5 4.9 13.3 6.2C14.1 4.9 15.6 4 17.3 4C20.2 4 22.5 6.5 22.5 9.5C22.5 15.6 14.5 21 14.5 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" transform="translate(-1.25 0)" />
+                  <path d="M9.5 11.5H14.5M12 9V14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </div>
+              <span class="module-status">Module 06</span>
+            </div>
+            <h3 class="module-title">Campus Support Directory</h3>
+            <p class="module-desc">
+              Verified contact directory for student counseling, wellness clinics, academic
+              advising, and campus helplines.
+            </p>
+            <a href="/support" class="module-link" data-module="support">
+              Open Module <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+
+          <!-- 7. Anonymous Feedback -->
+          <article class="module-card card-lavender">
+            <div class="card-top">
+              <div class="module-icon icon-lavender" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M21 12C21 16.4 17 20 12 20C10.4 20 8.9 19.6 7.6 19L3 20L4.2 16.1C3.4 14.9 3 13.5 3 12C3 7.6 7 4 12 4C17 4 21 7.6 21 12Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                  <path d="M9 12H9.01M12 12H12.01M15 12H15.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+                </svg>
+              </div>
+              <span class="module-status">Module 07</span>
+            </div>
+            <h3 class="module-title">Anonymous Feedback</h3>
+            <p class="module-desc">
+              Submit honest campus suggestions, facility requests, or wellbeing concerns without
+              revealing your identity.
+            </p>
+            <a href="/feedback" class="module-link" data-module="feedback">
+              Open Module <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+
+          <!-- 8. Admin Dashboard -->
+          <article class="module-card card-pink">
+            <div class="card-top">
+              <div class="module-icon icon-pink" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 3L4 6.5V11.8C4 16.8 7.4 21.3 12 22.5C16.6 21.3 20 16.8 20 11.8V6.5L12 3Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                  <path d="M9.5 12.2L11.2 13.9L14.8 10.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <span class="module-status">Module 08</span>
+            </div>
+            <h3 class="module-title">Admin Dashboard</h3>
+            <p class="module-desc">
+              Central moderation console for reviewing anonymous feedback, approving clubs, and
+              maintaining campus resources.
+            </p>
+            <a href="/admin" class="module-link" data-module="admin">
+              Open Module <span aria-hidden="true">&rarr;</span>
+            </a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="workflow-section" id="how-it-works">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">Simple Journey</span>
+          <h2 class="section-title">Designed to Feel Effortless</h2>
+          <p class="section-subtitle">
+            From your first day on campus to final exam week, CampusConnect keeps community and
+            support just one click away.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-number">01</span>
+            <h3>Create Your Student Account</h3>
+            <p>
+              Register with your student details to unlock a personalized dashboard tailored to your
+              department, interests, and semester.
+            </p>
+          </div>
+          <div class="step-card">
+            <span class="step-number">02</span>
+            <h3>Join Circles &amp; Find Peers</h3>
+            <p>
+              Explore active student clubs, match with compatible study partners, or request guidance
+              from a senior peer mentor.
+            </p>
+          </div>
+          <div class="step-card">
+            <span class="step-number">03</span>
+            <h3>Stay Supported &amp; Heard</h3>
+            <p>
+              Reach verified campus support contacts anytime and share constructive anonymous
+              feedback that helps improve student life.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Call to Action Banner -->
+    <section class="cta-section">
+      <div class="container">
+        <div class="cta-banner">
+          <div class="cta-copy">
+            <h2>Ready to build a stronger campus community?</h2>
+            <p>
+              Start with your student portal or explore the campus support directory anytime you
+              need a helping hand.
+            </p>
+          </div>
+          <div class="cta-actions">
+            <a href="/login" class="btn btn-primary btn-lg" data-module="login">Student Login</a>
+            <a href="/support" class="btn btn-white btn-lg" data-module="support">Support Directory</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a href="#home" class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="32" height="32" rx="10" fill="url(#footerGrad)" />
+              <path
+                d="M16 9.5L8.5 13.2L16 16.9L23.5 13.2L16 9.5Z"
+                stroke="white"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M11 15.2V19.6C11 21.1 13.2 22.5 16 22.5C18.8 22.5 21 21.1 21 19.6V15.2"
+                stroke="white"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <defs>
+                <linearGradient id="footerGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#EA7FA7" />
+                  <stop offset="1" stop-color="#9B89D9" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </span>
+          <span class="brand-text">Campus<span>Connect</span></span>
+        </a>
+        <p class="footer-tagline">
+          A student community and peer support platform crafted with HTML, CSS, JavaScript,
+          Node.js, Express.js, and MySQL.
+        </p>
+      </div>
+
+      <div class="footer-column">
+        <h4>Student Modules</h4>
+        <ul>
+          <li><a href="/login" data-module="login">Student Login &amp; Registration</a></li>
+          <li><a href="/dashboard" data-module="dashboard">Student Dashboard</a></li>
+          <li><a href="/clubs" data-module="clubs">Clubs &amp; Communities</a></li>
+          <li><a href="/study-partners" data-module="study-partners">Study Partner Finder</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-column">
+        <h4>Support &amp; Admin</h4>
+        <ul>
+          <li><a href="/mentorship" data-module="mentorship">Peer Mentorship</a></li>
+          <li><a href="/support" data-module="support">Campus Support Directory</a></li>
+          <li><a href="/feedback" data-module="feedback">Anonymous Feedback</a></li>
+          <li><a href="/admin" data-module="admin">Admin Dashboard</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>&copy; 2026 CampusConnect · College Project Foundation</p>
+      <p>Phase 1: Project Structure &amp; Responsive Homepage</p>
+    </div>
+  </footer>
+
+  <!-- Planned Module Preview Modal -->
+  <div class="modal-backdrop" id="moduleModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Close preview">&times;</button>
+      <span class="modal-badge" id="modalBadge">Planned Module</span>
+      <h2 class="modal-title" id="modalTitle">Module Title</h2>
+      <p class="modal-desc" id="modalDesc">Module description goes here.</p>
+      <div class="modal-meta">
+        <span>Planned Route: <code id="modalRoute">/module</code></span>
+        <span>Status: <strong>Ready for Phase 2</strong></span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="modalAcknowledge">Back to Homepage</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
