@@ -1,8 +1,71 @@
-import { useCallback, useEffect, useState } from 'react';
+
+// ==========================================
+// IMPORTS
+// ==========================================
+
+import {
+  useCallback,
+  useEffect,
+  useState
+} from 'react';
+
 import { api } from '../services/api';
+
+
+// ==========================================
+// CUSTOM API HOOK
+// ==========================================
+
 export default function useApi(path) {
-  const [data, setData] = useState(null), [loading, setLoading] = useState(true), [error, setError] = useState('');
-  const load = useCallback(() => { setLoading(true); setError(''); api(path).then(setData).catch(e => setError(e.message)).finally(() => setLoading(false)); }, [path]);
-  useEffect(() => { load(); }, [load]);
-  return { data, loading, error, reload: load };
+
+  // ----------------------------------------
+  // STATE MANAGEMENT
+  // ----------------------------------------
+
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+
+  // ----------------------------------------
+  // FETCH DATA FROM API
+  // ----------------------------------------
+
+  const load = useCallback(() => {
+
+    setLoading(true);
+    setError('');
+
+    api(path)
+      .then(setData)
+      .catch((err) => {
+        setError(err.message);
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+
+  }, [path]);
+
+
+  // ----------------------------------------
+  // LOAD DATA WHEN COMPONENT MOUNTS
+  // ----------------------------------------
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+
+  // ----------------------------------------
+  // RETURN API DATA AND FUNCTIONS
+  // ----------------------------------------
+
+  return {
+    data,
+    loading,
+    error,
+    reload: load
+  };
+
 }

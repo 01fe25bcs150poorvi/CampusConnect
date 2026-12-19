@@ -1,16 +1,60 @@
+
 require('dotenv').config();
-const express = require('express'), cors = require('cors');
+
+const express = require('express');
+const cors = require('cors');
 const connect = require('./config/db');
+
 const app = express();
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+
+// Middleware
+app.use(cors({
+  origin: process.env.CLIENT_URL || 'http://localhost:5173'
+}));
+
 app.use(express.json());
+
+// API routes
 app.use('/api', require('./routes/api'));
-app.use((req, res) => res.status(404).json({ message: 'Route not found' }));
-app.use((e, req, res, next) => {
-  if (e.name === 'ValidationError') return res.status(400).json({ message: Object.values(e.errors).map(x => x.message).join(', ') });
-  if (e.code === 11000) return res.status(409).json({ message: 'Already exists' });
-  if (e.name === 'CastError') return res.status(400).json({ message: 'Invalid id' });
-  console.error(e); res.status(e.status || 500).json({ message: e.status ? e.message : 'Server error' });
+
+// Error handling
+app.use((err, req, res, next) => {
+  if (err.name === 'ValidationError') {
+    return res.status(400).json({
+      message: Object.values(err.errors).map(x => x.message).join(', ')
+    });
+  }
+
+  if (err.code === 11000) {
+    return res.status(409).json({ message: 'Already exists' });
+  }
+
+  if (err.name === 'CastError') {
+    return res.status(400).json({ message: 'Invalid id' });
+  }
+
+  console.error(err);
+
+  res.status(err.status || 500).json({
+    message: err.status ? err.message : 'Server error'
+  });
 });
-connect().then(() => app.listen(process.env.PORT || 5000, () => console.log('API on port ' + (process.env.PORT || 5000))))
-  .catch(e => { console.error('DB error', e.message); process.exit(1); });
+
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({ message: 'Route not found' });
+});
+
+// Start server after database connection
+const PORT = process.env.PORT || 5000;
+
+connect()
+  .then(() => {
+    app.listen(PORT, () => {
+      console.log(`API running on port ${PORT}`);
+    });
+  })
+  .catch(err => {
+    console.error('Database connection failed:', err.message);
+    process.exit(1);
+  });
