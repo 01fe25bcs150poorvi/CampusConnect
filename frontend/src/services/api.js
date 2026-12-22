@@ -3,8 +3,12 @@
 // API CONFIGURATION
 // ==========================================
 
+const DEFAULT_API = import.meta.env.PROD
+  ? 'https://campusconnect-backend-production-ff1c90da.up.railway.app/api'
+  : 'http://localhost:5000/api';
+
 const BASE = (
-  import.meta.env.VITE_API || 'http://localhost:5000/api'
+  import.meta.env.VITE_API || DEFAULT_API
 ).replace(/\/+$/, '');
 
 // ==========================================
