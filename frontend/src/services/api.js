@@ -3,8 +3,9 @@
 // API CONFIGURATION
 // ==========================================
 
-const BASE =
-  import.meta.env.VITE_API || 'http://localhost:5000/api';
+const BASE = (
+  import.meta.env.VITE_API || 'http://localhost:5000/api'
+).replace(/\/+$/, '');
 
 // ==========================================
 // COMMON API FUNCTION

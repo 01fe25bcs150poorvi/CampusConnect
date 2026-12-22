@@ -3,16 +3,54 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
 const connect = require('./config/db');
 
 const app = express();
 
+// Validate required secrets early
+if (!process.env.JWT_SECRET) {
+  console.error('Missing JWT_SECRET environment variable.');
+  process.exit(1);
+}
+
+// Allowed CORS origins (production Vercel frontend + local dev + optional CLIENT_URL list)
+const normalizeOrigin = (url) => String(url || '').trim().replace(/\/+$/, '');
+
+const allowedOrigins = new Set([
+  'https://campusconnect-lime-omega.vercel.app',
+  'http://localhost:5173',
+  ...(process.env.CLIENT_URL || '')
+    .split(',')
+    .map(normalizeOrigin)
+    .filter(Boolean)
+]);
+
 // Middleware
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173'
+  origin: (origin, callback) => {
+    // Allow non-browser requests (health checks, curl, server-to-server)
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.has(normalizeOrigin(origin))) {
+      return callback(null, true);
+    }
+
+    return callback(Object.assign(new Error('Not allowed by CORS'), { status: 403 }));
+  }
 }));
 
 app.use(express.json());
+
+// Health-check endpoint (no secrets exposed)
+app.get('/api/health', (req, res) => {
+  const dbConnected = mongoose.connection.readyState === 1;
+
+  res.status(dbConnected ? 200 : 503).json({
+    status: 'ok',
+    database: dbConnected ? 'connected' : 'disconnected'
+  });
+});
 
 // API routes
 app.use('/api', require('./routes/api'));
@@ -50,7 +88,7 @@ const PORT = process.env.PORT || 5000;
 
 connect()
   .then(() => {
-    app.listen(PORT, () => {
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`API running on port ${PORT}`);
     });
   })
