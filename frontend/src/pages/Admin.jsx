@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import useApi from '../hooks/useApi';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 
 import {
   Status,
@@ -20,6 +21,7 @@ export default function Admin() {
   const stats = useApi('/admin/stats');
   const s = stats.data;
 
+  const pendingClub = s?.pendingClubRequests ?? 0;
   const pendingStudy = s?.pendingStudyRequests ?? 0;
   const pendingMentorship = s?.pendingMentorshipRequests ?? 0;
 
@@ -35,18 +37,18 @@ export default function Admin() {
 
       {s && (
         <div className="stats four">
-          <Stat n={s.students ?? 0} label="Students" c="lav" />
+          <Stat n={s.students ?? 0} label={`Students (${s.clubRepresentatives ?? 0} reps · ${s.mentors ?? 0} mentors)`} c="lav" />
           <Stat n={s.clubs ?? 0} label="Active clubs" c="grn" />
           <Stat n={s.feedbackNew ?? 0} label="Feedback to review" c="yel" />
           <Stat
-            n={pendingStudy + pendingMentorship}
-            label={`Study ${pendingStudy} · Mentor ${pendingMentorship}`}
+            n={pendingClub + pendingStudy + pendingMentorship}
+            label={`Clubs ${pendingClub} · Study ${pendingStudy} · Mentor ${pendingMentorship}`}
             c="lav"
           />
         </div>
       )}
 
-      <div className="row gap wrap">
+      <div className="row gap wrap section-gap">
         {['feedback', 'users', 'clubs', 'support'].map(t => (
           <button
             key={t}
@@ -166,7 +168,15 @@ function FeedbackTab({ refresh }) {
 // USER MANAGEMENT AND STAFF CREATION
 // ==========================================
 
+const roleTone = {
+  admin: 'dark',
+  club: 'grn',
+  mentor: 'yel',
+  student: 'lav'
+};
+
 function Users({ refresh }) {
+  const { user: currentUser } = useAuth();
   const { data, loading, error, reload } = useApi('/admin/users');
 
   const [form, setForm] = useState({
@@ -205,6 +215,24 @@ function Users({ refresh }) {
 
       setSuccess('Staff account created successfully.');
 
+      reload();
+      refresh();
+    } catch (e) {
+      setMsg(e.message);
+    }
+  };
+
+  const toggleActive = async u => {
+    try {
+      setMsg('');
+      setSuccess('');
+
+      await api('/admin/users/' + u._id, {
+        method: 'PATCH',
+        body: { isActive: u.isActive === false }
+      });
+
+      setSuccess(`${u.name} updated.`);
       reload();
       refresh();
     } catch (e) {
@@ -278,14 +306,14 @@ function Users({ refresh }) {
         </select>
 
         {msg && <p className="err">{msg}</p>}
-        {success && <p className="muted">{success}</p>}
+        {success && <p className="okmsg">{success}</p>}
 
         <button className="btn sm" type="submit">
           Create staff account
         </button>
       </form>
 
-      <h3>Registered users</h3>
+      <h3 className="section-title">Registered users</h3>
 
       <Status
         loading={loading}
@@ -294,24 +322,40 @@ function Users({ refresh }) {
         text="No users found."
       />
 
-      {data?.map(u => (
-        <div className="item" key={u._id}>
-          <div>
-            <b>{u.name}</b>
-            <small>
-              {u.email} · {u.role}
-              {u.department ? ` · ${u.department}` : ''}
-            </small>
-          </div>
+      {data?.map(u => {
+        const isSelf = currentUser?.id === u._id;
+        return (
+          <div className="item" key={u._id}>
+            <div>
+              <b>{u.name}</b>{' '}
+              <Badge c={roleTone[u.role] || 'lav'}>{u.role}</Badge>
+              {u.isActive === false && <Badge c="pink">Disabled</Badge>}
+              <small>
+                {u.email}
+                {u.department ? ` · ${u.department}` : ''}
+                {u.year ? ` · Year ${u.year}` : ''}
+              </small>
+            </div>
 
-          <button
-            className="btn sm ghost"
-            onClick={() => del(u)}
-          >
-            Delete
-          </button>
-        </div>
-      ))}
+            {!isSelf && (
+              <div className="row gap">
+                <button
+                  className="btn sm ghost"
+                  onClick={() => toggleActive(u)}
+                >
+                  {u.isActive === false ? 'Enable' : 'Disable'}
+                </button>
+                <button
+                  className="btn sm ghost"
+                  onClick={() => del(u)}
+                >
+                  Delete
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })}
     </>
   );
 }
@@ -350,9 +394,13 @@ function Manage({
     setSuccess('');
 
     try {
+      const payload = isClub
+        ? { ...f, representative: f.representative || null }
+        : f;
+
       await api(path, {
         method: 'POST',
-        body: f
+        body: payload
       });
 
       setF({});
@@ -366,6 +414,24 @@ function Manage({
     }
   };
 
+  const assignRep = async (clubId, representative) => {
+    setMsg('');
+    setSuccess('');
+
+    try {
+      await api(`${path}/${clubId}`, {
+        method: 'PATCH',
+        body: { representative: representative || null }
+      });
+
+      setSuccess('Club representative updated.');
+      reload();
+      if (refresh) refresh();
+    } catch (e) {
+      setMsg(e.message);
+    }
+  };
+
   const del = async id => {
     if (!window.confirm('Are you sure you want to delete this record?')) {
       return;
@@ -373,6 +439,7 @@ function Manage({
 
     try {
       setMsg('');
+      setSuccess('');
 
       await api(`${path}/${id}`, {
         method: 'DELETE'
@@ -396,7 +463,7 @@ function Manage({
             key={key}
             placeholder={placeholder}
             value={f[key] || ''}
-            required={key === 'name' || key === 'title'}
+            required={key === 'name' || key === 'title' || key === 'category' || key === 'description' || key === 'contact'}
             onChange={e => {
               setF(prev => ({
                 ...prev,
@@ -441,14 +508,14 @@ function Manage({
         )}
 
         {msg && <p className="err">{msg}</p>}
-        {success && <p className="muted">{success}</p>}
+        {success && <p className="okmsg">{success}</p>}
 
         <button className="btn sm" type="submit">
           Add
         </button>
       </form>
 
-      <h3>Existing {isClub ? 'clubs' : 'resources'}</h3>
+      <h3 className="section-title">Existing {isClub ? 'clubs' : 'resources'}</h3>
 
       <Status
         loading={loading}
@@ -459,26 +526,46 @@ function Manage({
 
       {data?.map(d => (
         <div className="item" key={d._id}>
-          <div>
+          <div style={{ flex: 1 }}>
             <b>{d[title]}</b>
-
-            {isClub && (
+            {d.category && (
+              <> <Badge c="lav">{d.category}</Badge></>
+            )}
+            {isClub ? (
               <small>
-                Representative: {
-                  representatives.find(
-                    u => u._id === d.representative
-                  )?.name || 'Not assigned'
-                }
+                {d.meeting || 'Schedule TBA'} · {d.members ?? 0} members
+              </small>
+            ) : (
+              <small>
+                {d.contact}{d.timings ? ` · ${d.timings}` : ''}
               </small>
             )}
           </div>
 
-          <button
-            className="btn sm ghost"
-            onClick={() => del(d._id)}
-          >
-            Delete
-          </button>
+          <div className="row gap">
+            {isClub && (
+              <select
+                style={{ width: 220, margin: 0 }}
+                value={d.representative || ''}
+                onChange={e => assignRep(d._id, e.target.value)}
+                aria-label={`Assign representative for ${d.name}`}
+              >
+                <option value="">Not assigned</option>
+                {representatives.map(u => (
+                  <option key={u._id} value={u._id}>
+                    {u.name}
+                  </option>
+                ))}
+              </select>
+            )}
+
+            <button
+              className="btn sm ghost"
+              onClick={() => del(d._id)}
+            >
+              Delete
+            </button>
+          </div>
         </div>
       ))}
     </>

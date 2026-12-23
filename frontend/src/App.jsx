@@ -15,7 +15,8 @@ import {
   Study,
   Mentors,
   Support,
-  Feedback
+  Feedback,
+  Profile
 } from './pages/Student';
 
 import Admin from './pages/Admin';
@@ -94,6 +95,7 @@ export default function App() {
         <Route path="mentors" element={<Mentors />} />
         <Route path="support" element={<Support />} />
         <Route path="feedback" element={<Feedback />} />
+        <Route path="profile" element={<Profile />} />
       </Route>
 
       {/* Club Representative Dashboard */}

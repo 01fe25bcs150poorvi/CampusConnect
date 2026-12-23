@@ -405,7 +405,7 @@ router.patch('/club/requests/:id', auth, club, w(async (q, s) => {
     throw bad('Club request not found', 404);
   }
 
-  if (!sameId(request.club.representative, q.user.id)) {
+  if (!request.club || !sameId(request.club.representative, q.user.id)) {
     throw bad('You cannot manage requests for this club', 403);
   }
 
@@ -470,6 +470,10 @@ router.patch('/club/requests/:id', auth, club, w(async (q, s) => {
 router.post('/clubs', auth, admin, w(async (q, s) => {
   const data = { ...q.body };
 
+  if (data.representative === '') {
+    data.representative = null;
+  }
+
   if (data.representative) {
     const rep = await M.User.findOne({
       _id: data.representative,
@@ -491,6 +495,10 @@ router.post('/clubs', auth, admin, w(async (q, s) => {
 
 router.patch('/clubs/:id', auth, admin, w(async (q, s) => {
   const data = { ...q.body };
+
+  if (data.representative === '') {
+    data.representative = null;
+  }
 
   if (data.representative) {
     const rep = await M.User.findOne({
@@ -550,7 +558,7 @@ router.get('/study/profiles', auth, student, w(async (q, s) => {
     status[String(other)] = r.status;
   });
 
-  s.json(profiles.map(p => ({
+  s.json(profiles.filter(p => p.user).map(p => ({
     ...p,
     requestStatus: status[String(p.user._id)] || null
   })));
@@ -693,7 +701,7 @@ router.get('/mentors', auth, student, w(async (q, s) => {
 
   const [profiles, reqs] = await Promise.all([
     M.MentorProfile.find(f)
-      .populate('user', 'name department')
+      .populate('user', 'name department year')
       .lean(),
     M.MentorshipRequest.find({ mentee: q.user.id }).lean()
   ]);
@@ -702,7 +710,7 @@ router.get('/mentors', auth, student, w(async (q, s) => {
     reqs.map(r => [String(r.mentor), r.status])
   );
 
-  s.json(profiles.map(m => ({
+  s.json(profiles.filter(m => m.user).map(m => ({
     ...m,
     requestStatus: status[String(m.user._id)] || null
   })));
@@ -815,7 +823,7 @@ router.get('/mentors/requests', auth, w(async (q, s) => {
     outgoing = await M.MentorshipRequest.find({
       mentee: q.user.id
     })
-      .populate('mentor', 'name department')
+      .populate('mentor', 'name department year')
       .sort('-createdAt');
   }
 

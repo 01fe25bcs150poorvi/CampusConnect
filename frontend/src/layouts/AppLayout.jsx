@@ -10,20 +10,42 @@ import {
 } from 'react-router-dom';
 
 import { useAuth } from '../context/AuthContext';
+import { Badge } from '../components/UI';
 
 
 // ==========================================
-// STUDENT NAVIGATION LINKS
+// ROLE-BASED NAVIGATION LINKS
 // ==========================================
 
-const links = [
+const studentLinks = [
   ['/app', '🏠', 'Dashboard'],
   ['/app/clubs', '🎭', 'Clubs'],
   ['/app/study', '📚', 'Study partners'],
   ['/app/mentors', '🧭', 'Mentors'],
   ['/app/support', '🩺', 'Support'],
-  ['/app/feedback', '🔒', 'Feedback']
+  ['/app/feedback', '🔒', 'Feedback'],
+  ['/app/profile', '👤', 'Profile']
 ];
+
+const linksByRole = {
+  student: studentLinks,
+  club: [
+    ['/app/club', '🎭', 'Club dashboard']
+  ],
+  mentor: [
+    ['/app/mentor', '🧭', 'Mentor dashboard']
+  ],
+  admin: [
+    ['/app/admin', '🛠️', 'Admin dashboard']
+  ]
+};
+
+const roleLabel = {
+  student: 'Student',
+  club: 'Club representative',
+  mentor: 'Mentor',
+  admin: 'Administrator'
+};
 
 
 // ==========================================
@@ -31,50 +53,28 @@ const links = [
 // ==========================================
 
 export default function AppLayout() {
-
-  // ----------------------------------------
-  // AUTHENTICATION AND NAVIGATION
-  // ----------------------------------------
-
   const { user, logout } = useAuth();
   const navigate = useNavigate();
 
-
-  // ----------------------------------------
-  // LOGOUT HANDLER
-  // ----------------------------------------
+  const links = linksByRole[user?.role] || studentLinks;
 
   const handleLogout = () => {
     logout();
     navigate('/');
   };
 
-
-  // ----------------------------------------
-  // SIDEBAR AND MAIN CONTENT
-  // ----------------------------------------
-
   return (
     <div className="shell">
-
-      {/* SIDEBAR */}
-
       <aside className="side">
-
-        {/* BRAND NAME */}
-
         <div className="brand">
           <span className="logo">∞</span>
           CampusConnect
         </div>
 
-
-        {/* NAVIGATION LINKS */}
-
         {links.map(([to, icon, title]) => (
           <NavLink
             key={to}
-            end={to === '/app'}
+            end={to === '/app' || to === '/app/club' || to === '/app/mentor' || to === '/app/admin'}
             to={to}
             className="navlink"
           >
@@ -82,22 +82,16 @@ export default function AppLayout() {
           </NavLink>
         ))}
 
-
-        {/* ADMIN DASHBOARD */}
-
         <hr />
 
-        {user?.role === 'admin' && (
-          <NavLink
-            to="/app/admin"
-            className="navlink"
-          >
-            🛠️ Admin
-          </NavLink>
+        {user && (
+          <div className="side-user">
+            <b>{user.name}</b>
+            <Badge c={user.role === 'admin' ? 'dark' : user.role === 'mentor' ? 'yel' : user.role === 'club' ? 'grn' : 'lav'}>
+              {roleLabel[user.role] || user.role}
+            </Badge>
+          </div>
         )}
-
-
-        {/* LOGOUT BUTTON */}
 
         <button
           className="navlink ghostbtn"
@@ -105,16 +99,11 @@ export default function AppLayout() {
         >
           Log out
         </button>
-
       </aside>
-
-
-      {/* MAIN PAGE CONTENT */}
 
       <main className="main">
         <Outlet />
       </main>
-
     </div>
   );
 }

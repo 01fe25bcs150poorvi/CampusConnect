@@ -71,9 +71,12 @@ app.use((err, req, res, next) => {
     return res.status(400).json({ message: 'Invalid id' });
   }
 
-  console.error(err);
+  const status = err.status || 500;
+  if (status >= 500) {
+    console.error(err);
+  }
 
-  res.status(err.status || 500).json({
+  res.status(status).json({
     message: err.status ? err.message : 'Server error'
   });
 });

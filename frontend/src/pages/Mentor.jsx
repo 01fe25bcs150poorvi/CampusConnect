@@ -21,10 +21,6 @@ export default function MentorDashboard() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
-  // ==========================================
-  // LOAD MENTOR PROFILE AND APPLICATIONS
-  // ==========================================
-
   const loadDashboard = useCallback(async () => {
     setLoading(true);
     setError('');
@@ -44,14 +40,11 @@ export default function MentorDashboard() {
         isAvailable: profileData?.isAvailable ?? true
       });
 
-      // Backend returns { incoming: [], outgoing: [] }
-      // Mentor dashboard must display incoming applications.
       setRequests(
         Array.isArray(requestData?.incoming)
           ? requestData.incoming
           : []
       );
-
     } catch (err) {
       setError(err.message || 'Unable to load mentor dashboard.');
     } finally {
@@ -63,20 +56,12 @@ export default function MentorDashboard() {
     loadDashboard();
   }, [loadDashboard]);
 
-  // ==========================================
-  // HANDLE PROFILE INPUTS
-  // ==========================================
-
   const updateProfile = (field, value) => {
     setProfile(previous => ({
       ...previous,
       [field]: value
     }));
   };
-
-  // ==========================================
-  // SAVE MENTOR PROFILE
-  // ==========================================
 
   const saveProfile = async (event) => {
     event.preventDefault();
@@ -101,7 +86,6 @@ export default function MentorDashboard() {
 
       setMessage('Mentor profile saved successfully.');
       await loadDashboard();
-
     } catch (err) {
       setError(err.message || 'Unable to save mentor profile.');
     } finally {
@@ -109,18 +93,12 @@ export default function MentorDashboard() {
     }
   };
 
-  // ==========================================
-  // ACCEPT OR REJECT MENTORSHIP APPLICATION
-  // ==========================================
-
   const reviewRequest = async (requestId, status) => {
     const action = status === 'accepted' ? 'accept' : 'reject';
 
-    const confirmed = window.confirm(
-      `Are you sure you want to ${action} this mentorship request?`
-    );
-
-    if (!confirmed) return;
+    if (!window.confirm(`Are you sure you want to ${action} this mentorship request?`)) {
+      return;
+    }
 
     setActionId(requestId);
     setError('');
@@ -139,7 +117,6 @@ export default function MentorDashboard() {
       );
 
       await loadDashboard();
-
     } catch (err) {
       setError(err.message || 'Unable to update request.');
     } finally {
@@ -147,78 +124,54 @@ export default function MentorDashboard() {
     }
   };
 
-  // ==========================================
-  // DASHBOARD UI
-  // ==========================================
-
-  const pendingCount = requests.filter(
-    request => request.status === 'pending'
-  ).length;
-
-  const acceptedCount = requests.filter(
-    request => request.status === 'accepted'
-  ).length;
-
-  const rejectedCount = requests.filter(
-    request => request.status === 'rejected'
-  ).length;
+  const pendingCount = requests.filter(r => r.status === 'pending').length;
+  const acceptedCount = requests.filter(r => r.status === 'accepted').length;
+  const rejectedCount = requests.filter(r => r.status === 'rejected').length;
 
   return (
     <div className="page">
+      <div className="page-header">
+        <div>
+          <h2>Mentor Dashboard</h2>
+          <p className="muted">
+            Welcome, {user?.name || 'Mentor'}! Manage your profile
+            and review mentorship applications.
+          </p>
+        </div>
 
-      <div className="page-heading">
-        <h2>Mentor Dashboard</h2>
-        <p className="muted">
-          Welcome, {user?.name || 'Mentor'}! Manage your profile
-          and review mentorship applications.
-        </p>
+        <button
+          className="btn sm ghost"
+          type="button"
+          onClick={loadDashboard}
+          disabled={loading}
+        >
+          Refresh
+        </button>
       </div>
 
-      {error && (
-        <div className="err">
-          {error}
+      {error && <p className="err">{error}</p>}
+      {message && <p className="okmsg">{message}</p>}
+
+      <div className="stats four">
+        <div className="stat lav">
+          <b>{requests.length}</b>
+          <span>Total requests</span>
         </div>
-      )}
-
-      {message && (
-        <p className="success">
-          {message}
-        </p>
-      )}
-
-      {/* ======================================
-          APPLICATION SUMMARY
-      ====================================== */}
-
-      <div className="grid2">
-
-        <div className="card">
-          <h3>Total Applications</h3>
-          <h2>{requests.length}</h2>
+        <div className="stat">
+          <b>{pendingCount}</b>
+          <span>Pending</span>
         </div>
-
-        <div className="card">
-          <h3>Pending Applications</h3>
-          <h2>{pendingCount}</h2>
+        <div className="stat grn">
+          <b>{acceptedCount}</b>
+          <span>Accepted</span>
         </div>
-
-        <div className="card">
-          <h3>Accepted Applications</h3>
-          <h2>{acceptedCount}</h2>
+        <div className="stat pink">
+          <b>{rejectedCount}</b>
+          <span>Rejected</span>
         </div>
-
-        <div className="card">
-          <h3>Rejected Applications</h3>
-          <h2>{rejectedCount}</h2>
-        </div>
-
       </div>
 
-      {/* ======================================
-          MENTOR PROFILE
-      ====================================== */}
-
-      <div className="card">
+      <div className="card section-gap">
         <h3>My Mentor Profile</h3>
 
         <p className="muted">
@@ -227,39 +180,29 @@ export default function MentorDashboard() {
         </p>
 
         <form onSubmit={saveProfile}>
-
           <label>Areas of Expertise</label>
-
           <input
             type="text"
             placeholder="Example: Programming, DSA, Placements"
             value={profile.expertise}
-            onChange={event =>
-              updateProfile('expertise', event.target.value)
-            }
+            onChange={event => updateProfile('expertise', event.target.value)}
             required
           />
 
           <label>Availability</label>
-
           <input
             type="text"
             placeholder="Example: Weekdays 4 PM - 6 PM"
             value={profile.availability}
-            onChange={event =>
-              updateProfile('availability', event.target.value)
-            }
+            onChange={event => updateProfile('availability', event.target.value)}
             required
           />
 
           <label>About Me</label>
-
           <textarea
             placeholder="Write a short introduction about yourself and how you can guide students."
             value={profile.bio}
-            onChange={event =>
-              updateProfile('bio', event.target.value)
-            }
+            onChange={event => updateProfile('bio', event.target.value)}
             rows="4"
             maxLength="400"
             required
@@ -269,46 +212,23 @@ export default function MentorDashboard() {
             <input
               type="checkbox"
               checked={profile.isAvailable}
-              onChange={event =>
-                updateProfile('isAvailable', event.target.checked)
-              }
+              onChange={event => updateProfile('isAvailable', event.target.checked)}
             />
             Available to receive mentorship requests
           </label>
 
-          <button
-            type="submit"
-            className="btn"
-            disabled={saving}
-          >
+          <button type="submit" className="btn sm" disabled={saving}>
             {saving ? 'Saving...' : 'Save Mentor Profile'}
           </button>
-
         </form>
       </div>
 
-      {/* ======================================
-          MENTORSHIP APPLICATIONS
-      ====================================== */}
-
-      <div className="card">
-
+      <div className="card section-gap">
         <div className="section-heading">
           <div>
             <h3>Mentorship Applications</h3>
-            <p className="muted">
-              Review requests sent by students.
-            </p>
+            <p className="muted">Review requests sent by students.</p>
           </div>
-
-          <button
-            className="btn sm"
-            type="button"
-            onClick={loadDashboard}
-            disabled={loading}
-          >
-            Refresh
-          </button>
         </div>
 
         {loading ? (
@@ -318,36 +238,25 @@ export default function MentorDashboard() {
             No mentorship applications received yet.
           </p>
         ) : (
-
           <div className="grid2">
-
             {requests.map(request => {
-
               const student = request.mentee || {};
               const isPending = request.status === 'pending';
 
               return (
                 <div className="card" key={request._id}>
-
                   <h3>{student.name || 'Student'}</h3>
 
-                  <p className="muted">
+                  <small>
                     {student.department || 'Department not provided'}
-                    {student.year
-                      ? ` · Year ${student.year}`
-                      : ''}
+                    {student.year ? ` · Year ${student.year}` : ''}
+                  </small>
+
+                  <p className="muted">
+                    {request.message || 'No message provided.'}
                   </p>
 
-                  <div>
-                    <strong>Message from student</strong>
-                    <p>
-                      {request.message || 'No message provided.'}
-                    </p>
-                  </div>
-
                   <p>
-                    <strong>Status: </strong>
-
                     <span className={`badge ${
                       request.status === 'accepted'
                         ? 'grn'
@@ -355,55 +264,39 @@ export default function MentorDashboard() {
                           ? 'pink'
                           : 'yel'
                     }`}>
-                      {request.status}
+                      {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
                     </span>
                   </p>
 
-                  {isPending && (
-                    <div className="actions">
-
+                  {isPending ? (
+                    <div className="mentor-actions">
                       <button
                         type="button"
-                        className="btn sm"
+                        className="mentor-btn-accept"
                         disabled={actionId === request._id}
-                        onClick={() =>
-                          reviewRequest(request._id, 'accepted')
-                        }
+                        onClick={() => reviewRequest(request._id, 'accepted')}
                       >
-                        {actionId === request._id
-                          ? 'Please wait...'
-                          : 'Accept'}
+                        {actionId === request._id ? 'Please wait...' : 'Accept'}
                       </button>
 
                       <button
                         type="button"
-                        className="btn sm secondary"
+                        className="mentor-btn-reject"
                         disabled={actionId === request._id}
-                        onClick={() =>
-                          reviewRequest(request._id, 'rejected')
-                        }
+                        onClick={() => reviewRequest(request._id, 'rejected')}
                       >
                         Reject
                       </button>
-
                     </div>
+                  ) : (
+                    <small>This application has already been reviewed.</small>
                   )}
-
-                  {!isPending && (
-                    <p className="muted">
-                      This application has already been reviewed.
-                    </p>
-                  )}
-
                 </div>
               );
             })}
-
           </div>
         )}
-
       </div>
-
     </div>
   );
 }

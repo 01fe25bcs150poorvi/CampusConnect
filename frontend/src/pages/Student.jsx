@@ -23,27 +23,34 @@ const stc = {
 };
 
 function useAct(reload) {
-  const [msg, setMsg] = useState('');
+  const [notice, setNotice] = useState(null);
 
   const run = async (fn, successMessage) => {
-    setMsg('');
+    setNotice(null);
 
     try {
       await fn();
 
       if (successMessage) {
-        setMsg(successMessage);
+        setNotice({ ok: true, text: successMessage });
       }
 
       if (reload) {
         reload();
       }
     } catch (error) {
-      setMsg('⚠ ' + error.message);
+      setNotice({ ok: false, text: error.message });
     }
   };
 
-  return [msg, run];
+  const render = () =>
+    notice ? (
+      <p className={notice.ok ? 'okmsg' : 'err'}>
+        {notice.ok ? notice.text : '⚠ ' + notice.text}
+      </p>
+    ) : null;
+
+  return [render, run];
 }
 
 // ==========================================
@@ -129,6 +136,19 @@ export function Dashboard() {
 // 2. CLUBS AND COMMUNITIES
 // ==========================================
 
+const CLUB_CATEGORIES = [
+  'Technology',
+  'Artificial Intelligence',
+  'Robotics',
+  'Arts and Creativity',
+  'Literature',
+  'Entrepreneurship',
+  'Sports',
+  'Arts',
+  'Academic',
+  'Social'
+];
+
 export function Clubs() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
@@ -137,7 +157,7 @@ export function Clubs() {
     `/clubs?search=${encodeURIComponent(search)}&category=${encodeURIComponent(category)}`
   );
 
-  const [msg, run] = useAct(reload);
+  const [renderMsg, run] = useAct(reload);
 
   return (
     <div>
@@ -156,7 +176,7 @@ export function Clubs() {
         >
           <option value="">All categories</option>
 
-          {['Technology', 'Arts', 'Sports', 'Academic', 'Social'].map((item) => (
+          {CLUB_CATEGORIES.map((item) => (
             <option key={item} value={item}>
               {item}
             </option>
@@ -164,7 +184,7 @@ export function Clubs() {
         </select>
       </div>
 
-      {msg && <p className="err">{msg}</p>}
+      {renderMsg()}
 
       <Status
         loading={loading}
@@ -183,7 +203,7 @@ export function Clubs() {
             <p className="muted">{club.description}</p>
 
             <small>
-              {club.meeting} · {club.members} members
+              {club.meeting || 'Schedule TBA'} · {club.members} members
             </small>
 
             <div>
@@ -192,7 +212,23 @@ export function Clubs() {
               ) : club.requestStatus === 'accepted' || club.joined ? (
                 <Badge c="grn">Member</Badge>
               ) : club.requestStatus === 'rejected' ? (
-                <Badge c="pink">Application rejected</Badge>
+                <>
+                  <Badge c="pink">Application rejected</Badge>
+                  <button
+                    className="btn sm ghost"
+                    onClick={() =>
+                      run(
+                        () =>
+                          api(`/clubs/${club._id}/join`, {
+                            method: 'POST'
+                          }),
+                        'Club application resubmitted. Waiting for approval.'
+                      )
+                    }
+                  >
+                    Apply again
+                  </button>
+                </>
               ) : (
                 <button
                   className="btn sm"
@@ -236,7 +272,7 @@ export function Study() {
   const requests = useApi('/study/requests');
   const profile = useApi('/study/profile');
 
-  const [msg, run] = useAct(() => {
+  const [renderMsg, run] = useAct(() => {
     reload();
     requests.reload();
     profile.reload();
@@ -262,7 +298,7 @@ export function Study() {
     <div>
       <h2>Study partner finder</h2>
 
-      {msg && <p className="err">{msg}</p>}
+      {renderMsg()}
 
       <div className="card">
         <h3>Your study profile</h3>
@@ -328,10 +364,11 @@ export function Study() {
       <div className="grid2">
         {data?.map((person) => (
           <div className="card" key={person._id}>
-            <h3>{person.user.name}</h3>
+            <h3>{person.user?.name || 'Student'}</h3>
 
             <small>
-              {person.user.department} · Year {person.user.year}
+              {person.user?.department || 'Campus student'}
+              {person.user?.year ? ` · Year ${person.user.year}` : ''}
             </small>
 
             <div>
@@ -362,7 +399,7 @@ export function Study() {
                       () =>
                         api('/study/requests', {
                           method: 'POST',
-                          body: { to: person.user._id }
+                          body: { to: person.user?._id }
                         }),
                       'Study partner request sent.'
                     )
@@ -398,84 +435,104 @@ function Requests({
   who,
   to,
   path,
-  run
+  run,
+  hideIncoming = false
 }) {
   if (!data) return null;
+
+  const incoming = hideIncoming ? [] : (data.incoming || []);
+  const outgoing = data.outgoing || [];
 
   return (
     <>
       <h3>{title}</h3>
 
       <Status
-        empty={!data.incoming.length && !data.outgoing.length}
+        empty={!incoming.length && !outgoing.length}
         text="No requests yet."
       />
 
-      <h4>Incoming requests</h4>
+      {!hideIncoming && incoming.length > 0 && (
+        <>
+          <h4>Incoming requests</h4>
 
-      {data.incoming.map((request) => (
-        <div className="item" key={request._id}>
-          <div>
-            <b>
-              {request[who]?.name} wants to connect
-            </b>
+          {incoming.map((request) => (
+            <div className="item" key={request._id}>
+              <div>
+                <b>
+                  {request[who]?.name || 'Student'} wants to connect
+                </b>
 
-            {request.message && (
-              <small>{request.message}</small>
-            )}
-          </div>
+                {request.message && (
+                  <small>{request.message}</small>
+                )}
+              </div>
 
-          {request.status === 'pending' ? (
-            <div className="row gap">
-              <button
-                className="btn sm"
-                onClick={() =>
-                  run(() =>
-                    api(`${path}/${request._id}`, {
-                      method: 'PATCH',
-                      body: { status: 'accepted' }
-                    })
-                  )
-                }
-              >
-                Accept
-              </button>
+              {request.status === 'pending' ? (
+                <div className="row gap">
+                  <button
+                    className="btn sm"
+                    onClick={() =>
+                      run(
+                        () =>
+                          api(`${path}/${request._id}`, {
+                            method: 'PATCH',
+                            body: { status: 'accepted' }
+                          }),
+                        'Request accepted.'
+                      )
+                    }
+                  >
+                    Accept
+                  </button>
 
-              <button
-                className="btn sm ghost"
-                onClick={() =>
-                  run(() =>
-                    api(`${path}/${request._id}`, {
-                      method: 'PATCH',
-                      body: { status: 'rejected' }
-                    })
-                  )
-                }
-              >
-                Reject
-              </button>
+                  <button
+                    className="btn sm ghost"
+                    onClick={() =>
+                      run(
+                        () =>
+                          api(`${path}/${request._id}`, {
+                            method: 'PATCH',
+                            body: { status: 'rejected' }
+                          }),
+                        'Request rejected.'
+                      )
+                    }
+                  >
+                    Reject
+                  </button>
+                </div>
+              ) : (
+                <Badge c={stc[request.status]}>
+                  {request.status}
+                </Badge>
+              )}
             </div>
-          ) : (
-            <Badge c={stc[request.status]}>
-              {request.status}
-            </Badge>
-          )}
-        </div>
-      ))}
+          ))}
+        </>
+      )}
 
-      <h4>Outgoing requests</h4>
+      {outgoing.length > 0 && (
+        <>
+          <h4>Outgoing requests</h4>
 
-      {data.outgoing.map((request) => (
-        <div className="item" key={request._id}>
-          <div>
-            <b>You asked {request[to]?.name}</b>
-          </div>
+          {outgoing.map((request) => (
+            <div className="item" key={request._id}>
+              <div>
+                <b>You asked {request[to]?.name || 'Member'}</b>
+                {request.message && <small>{request.message}</small>}
+                {request.rejectionReason && (
+                  <small>Reason: {request.rejectionReason}</small>
+                )}
+              </div>
 
-          <Badge c={stc[request.status]}>
-            {request.status}
-          </Badge>
-        </div>
-      ))}
+              <Badge c={stc[request.status]}>
+                {request.status}
+              </Badge>
+            </div>
+          ))}
+        </>
+      )}
     </>
   );
 }
@@ -497,73 +554,24 @@ export function Mentors() {
   );
 
   const requests = useApi('/mentors/requests');
-  const profile = useApi('/mentors/profile');
 
-  const [msg, run] = useAct(() => {
+  const [renderMsg, run] = useAct(() => {
     reload();
     requests.reload();
-    profile.reload();
   });
 
-  const [formData, setFormData] = useState(null);
   const [messages, setMessages] = useState({});
-
-  const form = formData || {
-    expertise: (profile.data?.expertise || []).join(', '),
-    availability: profile.data?.availability || '',
-    bio: profile.data?.bio || ''
-  };
-
-  const updateField = (field) => (event) => {
-    setFormData({
-      ...form,
-      [field]: event.target.value
-    });
-  };
 
   return (
     <div>
       <h2>Peer mentorship</h2>
 
-      {msg && <p className="err">{msg}</p>}
+      <p className="muted">
+        Connect with verified senior mentors for guidance on academics,
+        projects and career preparation. Mentor accounts are managed by campus administrators.
+      </p>
 
-      <div className="card">
-        <h3>Become a mentor</h3>
-
-        <input
-          placeholder="Expertise, comma separated"
-          value={form.expertise}
-          onChange={updateField('expertise')}
-        />
-
-        <input
-          placeholder="Availability"
-          value={form.availability}
-          onChange={updateField('availability')}
-        />
-
-        <input
-          placeholder="Short bio"
-          value={form.bio}
-          onChange={updateField('bio')}
-        />
-
-        <button
-          className="btn sm"
-          onClick={() =>
-            run(
-              () =>
-                api('/mentors/profile', {
-                  method: 'PUT',
-                  body: form
-                }),
-              'Mentor profile saved.'
-            )
-          }
-        >
-          Save mentor profile
-        </button>
-      </div>
+      {renderMsg()}
 
       <h3>Find a mentor</h3>
 
@@ -583,10 +591,11 @@ export function Mentors() {
       <div className="grid2">
         {data?.map((mentor) => (
           <div className="card" key={mentor._id}>
-            <h3>{mentor.user.name}</h3>
+            <h3>{mentor.user?.name || 'Mentor'}</h3>
 
             <small>
-              {mentor.user.department} · Year {mentor.user.year}
+              {mentor.user?.department || 'Campus mentor'}
+              {mentor.user?.year ? ` · Year ${mentor.user.year}` : ''}
             </small>
 
             <div>
@@ -628,11 +637,11 @@ export function Mentors() {
                         api('/mentors/requests', {
                           method: 'POST',
                           body: {
-                            mentor: mentor.user._id,
+                            mentor: mentor.user?._id,
                             message: messages[mentor._id] || ''
                           }
                         }),
-                      'Mentorship request sent.'
+                      'Mentorship request sent. Waiting for mentor approval.'
                     )
                   }
                 >
@@ -645,12 +654,13 @@ export function Mentors() {
       </div>
 
       <Requests
-        title="Mentorship requests"
+        title="My mentorship requests"
         data={requests.data}
         who="mentee"
         to="mentor"
         path="/mentors/requests"
         run={run}
+        hideIncoming
       />
     </div>
   );
@@ -826,6 +836,114 @@ export function Feedback() {
           Submit feedback
         </button>
       </form>
+    </div>
+  );
+}
+
+// ==========================================
+// 8. STUDENT PROFILE
+// ==========================================
+
+export function Profile() {
+  const { data, loading, error, reload } = useApi('/profile');
+  const [formData, setFormData] = useState(null);
+  const [renderMsg, run] = useAct(reload);
+
+  const form = formData || {
+    name: data?.name || '',
+    department: data?.department || '',
+    year: data?.year || 1,
+    interests: (data?.interests || []).join(', '),
+    academicGoals: data?.academicGoals || ''
+  };
+
+  const update = (field) => (e) => {
+    setFormData({
+      ...form,
+      [field]: e.target.value
+    });
+  };
+
+  const save = (e) => {
+    e.preventDefault();
+    run(
+      () =>
+        api('/profile', {
+          method: 'PUT',
+          body: {
+            ...form,
+            year: Number(form.year)
+          }
+        }),
+      'Your profile has been updated.'
+    );
+  };
+
+  return (
+    <div>
+      <h2>My profile</h2>
+      <p className="muted">
+        Keep your academic details and interests up to date.
+      </p>
+
+      <Status loading={loading} error={error} />
+      {renderMsg()}
+
+      {data && (
+        <form className="card" onSubmit={save}>
+          <label>Email</label>
+          <input value={data.email || ''} disabled />
+
+          <label>Full name</label>
+          <input
+            value={form.name}
+            onChange={update('name')}
+            required
+          />
+
+          <div className="row gap">
+            <div style={{ flex: 1, minWidth: 160 }}>
+              <label>Department</label>
+              <input
+                placeholder="e.g. CSE"
+                value={form.department}
+                onChange={update('department')}
+              />
+            </div>
+
+            <div style={{ width: 120 }}>
+              <label>Year</label>
+              <input
+                type="number"
+                min="1"
+                max="6"
+                value={form.year}
+                onChange={update('year')}
+              />
+            </div>
+          </div>
+
+          <label>Interests (comma separated)</label>
+          <input
+            placeholder="e.g. Web Development, JavaScript"
+            value={form.interests}
+            onChange={update('interests')}
+          />
+
+          <label>Academic goals</label>
+          <textarea
+            rows="3"
+            maxLength="500"
+            placeholder="Share your learning goals for this semester."
+            value={form.academicGoals}
+            onChange={update('academicGoals')}
+          />
+
+          <button className="btn sm" type="submit">
+            Save profile
+          </button>
+        </form>
+      )}
     </div>
   );
 }
